@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SnapCheck Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+:root{--p:#7c3aed;--pl:#ede9fe;--g:#059669;--gl:#d1fae5;--a:#d97706;--al:#fef3c7;--text:#1e1148;--text2:#6b7280;--border:#e5deff;--bg:#faf8ff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);padding:24px 16px 60px;}
+.wrap{max-width:640px;margin:0 auto;}
+.logo{font-family:'Fredoka One',cursive;font-size:28px;color:var(--p);margin-bottom:4px;}
+.sub{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:32px;}
+h2{font-family:'Fredoka One',cursive;font-size:20px;color:var(--p);margin:28px 0 12px;}
+.card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:12px;box-shadow:0 2px 10px rgba(124,58,237,.06);}
+.step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+.num{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step p{font-size:14px;font-weight:700;color:var(--text);line-height:1.6;}
+code{background:var(--pl);padding:2px 8px;border-radius:6px;font-size:12px;font-family:monospace;color:var(--p);}
+.btn{display:inline-block;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:900;text-decoration:none;cursor:pointer;border:none;font-family:'Nunito',sans-serif;margin-top:6px;}
+.btn-p{background:linear-gradient(135deg,var(--p),#ec4899);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3);}
+.btn-g{background:var(--g);color:#fff;}
+.note{background:var(--al);border:1px solid rgba(217,119,6,.25);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;color:#92400e;margin:12px 0;}
+.default-pins{background:var(--pl);border-radius:12px;padding:14px;margin-top:10px;}
+.default-pins p{font-size:13px;font-weight:700;color:var(--p);margin-bottom:8px;}
+.pin-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;font-weight:700;color:var(--text);}
+.pin-code{background:#fff;border:1px solid var(--border);padding:3px 10px;border-radius:8px;font-family:monospace;font-size:14px;color:var(--p);min-width:60px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">SnapCheck ✦</div>
+  <div class="sub">Complete setup guide for your youth centre</div>
+
+  <div class="note">📌 Open this file alongside index.html — keep it for reference. You can delete it once you're set up.</div>
+
+  <h2>🖥 Step 1: Run it on your laptop</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><p>Unzip the <strong>snapcheck3.zip</strong> file. You'll get a folder with <code>index.html</code>, <code>admin.html</code>, <code>manifest.json</code>, <code>sw.js</code>.</p></div>
+    <div class="step"><div class="num">2</div><p>Open <strong>Chrome</strong> on your laptop. Drag <code>index.html</code> into Chrome to open it.</p></div>
+    <div class="step"><div class="num">3</div><p>Allow camera when Chrome asks. Press <strong>F11</strong> (Windows) or <strong>Cmd+Shift+F</strong> (Mac) to go full screen — this makes it feel like a kiosk.</p></div>
+    <div class="step"><div class="num">4</div><p>Bookmark <code>admin.html</code> separately — open it in a different browser tab for your admin view.</p></div>
+  </div>
+
+  <h2>🌐 Step 2: Get a shareable link (optional)</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><p>Go to <a href="https://netlify.com" target="_blank" style="color:var(--p);">netlify.com</a> and sign up free.</p></div>
+    <div class="step"><div class="num">2</div><p>On your dashboard, drag the whole <code>snapcheck3</code> folder into the deploy box.</p></div>
+    <div class="step"><div class="num">3</div><p>You'll get a live URL like <code>cheerful-star.netlify.app</code>. Rename it to something like <code>mycentresnapcheck.netlify.app</code>.</p></div>
+    <div class="step"><div class="num">4</div><p>Share that URL with staff. Bookmark it on your laptop and it works exactly the same as the local file.</p></div>
+    <a class="btn btn-p" href="https://netlify.com" target="_blank">Open Netlify →</a>
+  </div>
+
+  <h2>👤 Step 3: Set up your kids</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><p>Open <code>admin.html</code> → click the <strong>👤 Kids</strong> tab.</p></div>
+    <div class="step"><div class="num">2</div><p>Edit each kid's name, choose their emoji avatar, set their 4-digit PIN, and choose a tile colour.</p></div>
+    <div class="step"><div class="num">3</div><p>Click <strong>Save All Changes</strong>. Each kid's PIN is private — only you see it in admin.</p></div>
+    <div class="step"><div class="num">4</div><p>If a kid forgets their PIN — change it from admin anytime.</p></div>
+    <div class="default-pins">
+      <p>Default PINs for the 10 sample kids (change these immediately!):</p>
+      <div class="pin-row">🦁 Aanya <span class="pin-code">1111</span></div>
+      <div class="pin-row">🎮 Rishi <span class="pin-code">2222</span></div>
+      <div class="pin-row">🦋 Zara <span class="pin-code">3333</span></div>
+      <div class="pin-row">🐉 Dev <span class="pin-code">4444</span></div>
+      <div class="pin-row">🎵 Meera <span class="pin-code">5555</span></div>
+      <div class="pin-row">⚡ Arjun <span class="pin-code">6666</span></div>
+      <div class="pin-row">🌸 Priya <span class="pin-code">7777</span></div>
+      <div class="pin-row">🏀 Kabir <span class="pin-code">8888</span></div>
+      <div class="pin-row">🎨 Sia <span class="pin-code">9999</span></div>
+      <div class="pin-row">🚀 Veer <span class="pin-code">0000</span></div>
+    </div>
+  </div>
+
+  <h2>📗 Step 4: Connect Google Sheets</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><p>Open your Google Sheet. In row 1 add headers: <code>Date</code> <code>Name</code> <code>Emoji</code> <code>Snap In</code> <code>Snap Out</code> <code>Streak</code> <code>Mood</code> <code>Filter</code> <code>Event</code></p></div>
+    <div class="step"><div class="num">2</div><p>Click <strong>Extensions → Apps Script</strong>. Delete existing code. Paste the script from <strong>Admin → 📗 Sheets tab</strong>.</p></div>
+    <div class="step"><div class="num">3</div><p>Click <strong>Deploy → New deployment → Web app</strong>. Execute as: <strong>Me</strong>. Access: <strong>Anyone</strong>. Click Deploy.</p></div>
+    <div class="step"><div class="num">4</div><p>Copy the Web App URL. Go to <strong>Admin → 📗 Sheets</strong> in SnapCheck, paste the URL, click <strong>Save & Connect</strong>.</p></div>
+    <div class="step"><div class="num">5</div><p>Every snap-in and snap-out now appears in your sheet automatically! ✓</p></div>
+  </div>
+
+  <h2>⏰ Step 5: Daily routine</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><p><strong>Morning:</strong> Open <code>index.html</code> on your laptop in full screen. Leave it at the welcome screen. Kids walk up, tap their tile, enter PIN, pick a filter, snap in.</p></div>
+    <div class="step"><div class="num">2</div><p><strong>At 4:45 PM:</strong> The app automatically shows a snap-out prompt on screen. Kids tap their name and snap out. No QR code, no phones needed.</p></div>
+    <div class="step"><div class="num">3</div><p><strong>Any time:</strong> Open <code>admin.html</code> in another tab to see who's in, view snaps, check absence alerts, or export attendance.</p></div>
+  </div>
+
+  <a class="btn btn-p" href="index.html" style="display:block;text-align:center;margin-top:24px;">Open SnapCheck App →</a>
+</div>
+</body>
+</html>

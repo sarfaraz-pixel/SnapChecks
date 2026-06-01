@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>SnapCheck Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#faf8ff;--bg2:#f0ebff;--bg3:#e8e0ff;
+  --surface:#fff;--surface2:#f7f4ff;
+  --border:#e5deff;--border2:#c4b5fd;
+  --p:#7c3aed;--p2:#a855f7;--pl:#ede9fe;--pd:#5b21b6;
+  --pink:#ec4899;--pinkl:#fce7f3;
+  --teal:#0891b2;--teall:#cffafe;
+  --green:#059669;--greenl:#d1fae5;
+  --amber:#d97706;--amberl:#fef3c7;
+  --red:#dc2626;--redl:#fee2e2;
+  --text:#1e1148;--text2:#6b7280;--text3:#b8aee0;
+  --r:18px;--rs:12px;
+  --sh:0 4px 20px rgba(124,58,237,.1);--sh2:0 2px 10px rgba(124,58,237,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);min-height:100vh;font-family:'Nunito',sans-serif;color:var(--text);}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 600px 400px at 100% 0%,rgba(124,58,237,.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 16px 60px;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 0 16px;}
+.logo{font-family:'Fredoka One',cursive;font-size:22px;color:var(--p);}
+.back-btn{font-size:12px;font-weight:800;color:var(--p);background:var(--pl);border:1px solid rgba(124,58,237,.2);padding:7px 16px;border-radius:999px;cursor:pointer;}
+
+.tabs{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:9px 16px;font-size:11px;font-weight:800;color:var(--text2);background:var(--surface);border:1.5px solid var(--border);border-radius:999px;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;font-family:'Nunito',sans-serif;transition:all .2s;box-shadow:var(--sh2);}
+.tab.active{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(124,58,237,.3);}
+.sec{display:none;}.sec.active{display:block;}
+.lbl{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:14px 0 8px;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+.stat{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:12px 8px;text-align:center;box-shadow:var(--sh2);}
+.sv{font-family:'Fredoka One',cursive;font-size:22px;background:linear-gradient(135deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sl{font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+
+/* LIVE DASHBOARD */
+.live-row{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh2);}
+.lr-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.lr-info{flex:1;}
+.lr-name{font-size:14px;font-weight:800;color:var(--text);}
+.lr-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.chip{font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;}
+.c-in{background:var(--greenl);color:#065f46;}
+.c-out{background:var(--amberl);color:#92400e;}
+.c-no{background:var(--bg2);color:var(--text3);}
+.c-risk{background:var(--redl);color:#991b1b;}
+.absent-row{background:linear-gradient(135deg,#fff1f2,#fff);border:1.5px solid rgba(220,38,38,.2);}
+.alert-banner{background:linear-gradient(135deg,var(--redl),#fff);border:1.5px solid rgba(220,38,38,.2);border-radius:var(--rs);padding:12px 16px;margin-bottom:14px;}
+.alert-banner p{font-size:13px;font-weight:700;color:#991b1b;}
+
+/* DATE FILTER */
+.date-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.date-row input[type=date]{background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:8px 12px;border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;box-shadow:var(--sh2);}
+.filt-btn{padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;font-size:12px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.snap-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);overflow:hidden;box-shadow:var(--sh2);}
+.sc-img{aspect-ratio:3/4;position:relative;overflow:hidden;background:var(--bg3);}
+.sc-img img{width:100%;height:100%;object-fit:cover;}
+.sc-img .no-img{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:52px;}
+.sc-overlay{position:absolute;bottom:0;left:0;right:0;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));}
+.sc-name{font-size:12px;font-weight:800;color:#fff;}
+.sc-time{font-size:10px;color:rgba(255,255,255,.7);}
+.sc-meta{padding:10px 12px;}
+.sc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.sc-actions{display:flex;gap:6px;}
+.act-btn{flex:1;padding:6px 4px;border-radius:var(--rs);font-size:11px;font-weight:800;border:none;cursor:pointer;font-family:'Nunito',sans-serif;}
+.dl-btn{background:var(--pl);color:var(--pd);}
+.del-btn{background:var(--redl);color:var(--red);}
+
+/* KIDS EDITOR */
+.kid-row{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;box-shadow:var(--sh2);}
+.av-btn{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;border:2.5px dashed var(--border2);transition:all .2s;flex-shrink:0;}
+.av-btn:hover{border-color:var(--p);transform:scale(1.06);}
+.kid-fields{flex:1;display:flex;flex-direction:column;gap:8px;}
+.fi{background:var(--bg2);border:1.5px solid var(--border);color:var(--text);padding:8px 12px;border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;width:100%;}
+.fi:focus{outline:none;border-color:var(--p);background:#fff;}
+.row2{display:flex;gap:8px;}
+.del-kid-btn{width:36px;height:36px;border-radius:50%;background:var(--redl);border:1px solid rgba(220,38,38,.2);color:var(--red);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.pin-tag{font-size:11px;font-weight:700;color:var(--p);background:var(--pl);padding:4px 10px;border-radius:999px;}
+.ep{background:var(--surface);border:2px solid var(--border2);border-radius:var(--r);padding:14px;margin-bottom:12px;display:none;box-shadow:var(--sh);}
+.ep.open{display:block;}
+.ep-grid{display:flex;flex-wrap:wrap;gap:6px;}
+.ep-e{font-size:26px;width:42px;height:42px;border-radius:var(--rs);border:2px solid transparent;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.ep-e:hover,.ep-e.sel{border-color:var(--p);background:var(--pl);}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;}
+.csw{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all .12s;}
+.csw.sel{border-color:var(--p);transform:scale(1.2);}
+.add-kid{width:100%;padding:12px;border-radius:999px;background:var(--greenl);border:2px dashed rgba(5,150,105,.4);color:#065f46;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:6px;}
+.save-btn{width:100%;padding:13px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;font-size:15px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:12px;box-shadow:0 4px 14px rgba(124,58,237,.3);}
+
+/* LOG TABLE */
+.log-wrap{overflow-x:auto;border-radius:var(--rs);box-shadow:var(--sh2);}
+table{width:100%;font-size:12px;border-collapse:collapse;background:var(--surface);}
+th{padding:10px 12px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);border-bottom:1.5px solid var(--border);background:var(--surface2);text-align:left;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);font-weight:700;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg2);}
+
+/* GOOGLE SHEETS SETUP */
+.gs-card{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid rgba(5,150,105,.25);border-radius:var(--r);padding:20px;margin-bottom:14px;box-shadow:var(--sh2);}
+.gs-connected{background:linear-gradient(135deg,#f0fdf4,#fff);border-color:rgba(5,150,105,.4);}
+.gs-title{font-family:'Fredoka One',cursive;font-size:18px;color:#065f46;margin-bottom:8px;}
+.gs-sub{font-size:13px;font-weight:700;color:#047857;margin-bottom:14px;line-height:1.6;}
+.gs-step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.gs-num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gs-step p{font-size:13px;font-weight:700;color:#065f46;line-height:1.5;}
+.gs-step code{background:rgba(5,150,105,.12);padding:2px 7px;border-radius:6px;font-size:12px;font-family:monospace;color:#065f46;}
+.gs-input{background:#fff;border:1.5px solid rgba(5,150,105,.3);color:var(--text);padding:10px 14px;border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;width:100%;margin-bottom:10px;}
+.gs-input:focus{outline:none;border-color:var(--green);}
+.gs-save-btn{padding:10px 24px;border-radius:999px;background:var(--green);color:#fff;font-size:13px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;margin-right:8px;}
+.gs-clear-btn{padding:10px 18px;border-radius:999px;background:transparent;color:var(--red);border:1.5px solid rgba(220,38,38,.3);font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.script-box{background:#1e1148;border-radius:var(--rs);padding:14px;margin:12px 0;overflow-x:auto;}
+.script-box code{color:#c4b5fd;font-family:monospace;font-size:11px;white-space:pre;display:block;line-height:1.6;}
+.copy-btn{font-size:12px;font-weight:800;color:var(--p);background:var(--pl);border:1px solid rgba(124,58,237,.2);padding:5px 12px;border-radius:999px;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:8px;}
+
+/* EXPORT */
+.ex-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh2);}
+.ex-title{font-size:15px;font-weight:900;color:var(--text);margin-bottom:6px;}
+.ex-sub{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.ex-btn{display:inline-block;padding:9px 18px;border-radius:999px;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:'Nunito',sans-serif;margin:4px 6px 4px 0;}
+.e-csv{background:var(--greenl);color:#065f46;}
+.e-json{background:var(--teall);color:#0e7490;}
+.e-danger{background:var(--redl);color:var(--red);}
+
+/* ABSENCE TRACKER */
+.abs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+.abs-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:12px;text-align:center;box-shadow:var(--sh2);}
+.abs-card.warning{border-color:rgba(217,119,6,.4);background:var(--amberl);}
+.abs-card.danger{border-color:rgba(220,38,38,.4);background:var(--redl);}
+.abs-av{font-size:26px;display:block;margin-bottom:4px;}
+.abs-name{font-size:12px;font-weight:800;color:var(--text);}
+.abs-days{font-size:11px;font-weight:700;margin-top:3px;}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;font-weight:800;padding:11px 22px;border-radius:999px;white-space:nowrap;opacity:0;transition:all .3s;pointer-events:none;z-index:999;font-family:'Nunito',sans-serif;box-shadow:var(--sh);}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+  <div class="hdr">
+    <div class="logo">⚙ Admin Panel</div>
+    <button class="back-btn" onclick="window.location.href='index.html'">← Back to App</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="sw('dash',0)">📊 Dashboard</div>
+    <div class="tab" onclick="sw('snaps',1)">📸 Snaps</div>
+    <div class="tab" onclick="sw('kids',2)">👤 Kids</div>
+    <div class="tab" onclick="sw('log',3)">📋 Log</div>
+    <div class="tab" onclick="sw('sheets',4)">📗 Sheets</div>
+    <div class="tab" onclick="sw('export',5)">⬇ Export</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="sec active" id="sec-dash">
+    <div class="stats-grid" id="dashStats"></div>
+    <div id="absenceAlerts"></div>
+    <div class="lbl">live roster — today</div>
+    <div id="liveRoster"></div>
+  </div>
+
+  <!-- SNAPS -->
+  <div class="sec" id="sec-snaps">
+    <div class="date-row">
+      <input type="date" id="snapDate"/>
+      <button class="filt-btn" onclick="loadGallery()">Load</button>
+    </div>
+    <div class="stats-grid" id="snapStats"></div>
+    <div class="lbl">snaps</div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <!-- KIDS EDITOR -->
+  <div class="sec" id="sec-kids">
+    <div class="lbl">tap avatar to change emoji · all PINs shown below</div>
+    <div class="ep" id="epPanel"><div class="ep-grid" id="epGrid"></div></div>
+    <div id="kidList"></div>
+    <button class="add-kid" onclick="addKid()">+ Add a new kid</button>
+    <button class="save-btn" onclick="saveAllKids()">Save All Changes ✓</button>
+  </div>
+
+  <!-- LOG -->
+  <div class="sec" id="sec-log">
+    <div class="date-row">
+      <input type="date" id="logDate"/>
+      <button class="filt-btn" onclick="loadLog()">Load</button>
+    </div>
+    <div class="log-wrap"><div id="logContent"></div></div>
+  </div>
+
+  <!-- GOOGLE SHEETS -->
+  <div class="sec" id="sec-sheets">
+    <div class="gs-card" id="gsCard">
+      <div class="gs-title">📗 Connect to Google Sheets</div>
+      <div class="gs-sub">Every snap-in and snap-out will automatically appear in your Google Sheet in real time — no manual entry needed.</div>
+
+      <div class="gs-step"><div class="gs-num">1</div><p>Go to <strong>Google Sheets</strong> and open your attendance spreadsheet (or create a new one). Add these column headers in row 1: <code>Date</code> <code>Name</code> <code>Emoji</code> <code>Snap In</code> <code>Streak</code> <code>Mood</code> <code>Filter</code></p></div>
+      <div class="gs-step"><div class="gs-num">2</div><p>In your Sheet, click <strong>Extensions → Apps Script</strong>. Delete any existing code and paste this script:</p></div>
+
+      <div class="script-box">
+        <code id="scriptCode">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    sheet.appendRow([
+      data.date || '',
+      data.name || '',
+      data.emoji || '',
+      data.snapTime || '',
+      data.checkoutTime || '',
+      data.streak || 0,
+      data.mood || '',
+      data.filter || '',
+      data.event || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'error',msg:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</code>
+      </div>
+      <button class="copy-btn" onclick="copyScript()">Copy Script</button>
+
+      <div class="gs-step" style="margin-top:14px;"><div class="gs-num">3</div><p>Click <strong>Deploy → New deployment</strong>. Set type to <strong>Web app</strong>. Set "Execute as" to <strong>Me</strong>. Set "Who has access" to <strong>Anyone</strong>. Click <strong>Deploy</strong> and copy the Web App URL.</p></div>
+      <div class="gs-step"><div class="gs-num">4</div><p>Paste the Web App URL below and click Save.</p></div>
+
+      <input class="gs-input" id="gsUrl" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" type="url"/>
+      <div>
+        <button class="gs-save-btn" onclick="saveGsUrl()">Save & Connect ✓</button>
+        <button class="gs-clear-btn" onclick="clearGsUrl()">Disconnect</button>
+      </div>
+      <div id="gsStatus" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--green);"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="sec" id="sec-export">
+    <div class="ex-card">
+      <div class="ex-title">📅 Today's attendance</div>
+      <div class="ex-sub">Check-in/out times for today — opens directly in Excel or Google Sheets.</div>
+      <button class="ex-btn e-csv" onclick="exportCSV('today')">Download CSV — Today</button>
+    </div>
+    <div class="ex-card">
+      <div class="ex-title">📊 Full history</div>
+      <div class="ex-sub">Every snap ever recorded with dates, times, streaks, moods.</div>
+      <button class="ex-btn e-csv" onclick="exportCSV('all')">Download CSV — All time</button>
+      <button class="ex-btn e-json" onclick="exportJSON()">Download JSON</button>
+    </div>
+    <div class="ex-card">
+      <div class="ex-title">🗑 Reset data</div>
+      <div class="ex-sub">Permanently deletes all SnapCheck data from this device. Export first!</div>
+      <button class="ex-btn e-danger" onclick="clearAll()">Clear all data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMOJIS=['🦁','🐯','🦊','🐺','🐉','🦋','🌸','🎮','⚡','🚀','🎨','🎵','🏀','⚽','🎸','🌟','🔥','💎','🦄','🐬','🦅','🎭','🌈','🍕','🎯','🏆','🎪','🌙','☀️','💫','🐸','🦩','🐼','🌺','🎪'];
+const COLORS=['#ede9fe','#dbeafe','#fce7f3','#d1fae5','#cffafe','#fef3c7','#dcfce7','#ffedd5','#f3e8ff','#e0f2fe','#fef9c3','#fee2e2'];
+
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function loadKids(){return lsGet('sc_kids')||[];}
+function saveKids(kids){lsSet('sc_kids',kids);}
+function loadSnapsDate(d){return lsGet('sc_snaps_'+d)||[];}
+function loadAllLog(){return lsGet('sc_alllog')||[];}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+function sw(id,i){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(id==='dash')loadDash();
+  if(id==='snaps')loadGallery();
+  if(id==='kids')buildEditor();
+  if(id==='log')loadLog();
+  if(id==='sheets')loadSheetsStatus();
+}
+
+/* ── DASHBOARD ── */
+function loadDash(){
+  const today=todayKey();
+  const snaps=loadSnapsDate(today);
+  const kids=loadKids();
+  const log=loadAllLog();
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat"><div class="sv">${snaps.length}</div><div class="sl">In Today</div></div>
+    <div class="stat"><div class="sv">${kids.length?Math.round(snaps.length/kids.length*100):0}%</div><div class="sl">Attendance</div></div>
+    <div class="stat"><div class="sv">${kids.filter(k=>k.streak>=7).length}</div><div class="sl">On Streak</div></div>
+    <div class="stat"><div class="sv">${kids.length}</div><div class="sl">Total Kids</div></div>`;
+
+  // absence alerts — 3+ days missed
+  const alerts=[];
+  kids.forEach(k=>{
+    let missed=0;
+    for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()-i);const dk=d.toISOString().slice(0,10);const ds=lsGet('sc_snaps_'+dk)||[];if(!ds.find(s=>s.kidId===k.id))missed++;}
+    if(missed>=3)alerts.push({...k,missed});
+  });
+  const alertEl=document.getElementById('absenceAlerts');
+  if(alerts.length){
+    alertEl.innerHTML=`<div class="alert-banner"><p>⚠️ <strong>${alerts.length} kid${alerts.length>1?'s':''} missed 3+ days this week:</strong> ${alerts.map(a=>`${a.emoji} ${a.name} (${a.missed}d)`).join(', ')}</p></div>`;
+  }else alertEl.innerHTML='';
+
+  // live roster
+  const rEl=document.getElementById('liveRoster');rEl.innerHTML='';
+  kids.forEach(k=>{
+    const snap=snaps.find(s=>s.kidId===k.id);
+    let chipClass,chipText;
+    if(snap?.snapTime){chipClass='c-in';chipText='in '+snap.snapTime;}
+    else if(k.streak>0){chipClass='c-risk';chipText='⚠️ not in';}
+    else{chipClass='c-no';chipText='not yet';}
+    const row=document.createElement('div');
+    row.className='live-row'+(chipClass==='c-risk'?' absent-row':'');
+    row.innerHTML=`<div class="lr-av" style="background:${k.color};">${k.emoji}</div>
+      <div class="lr-info">
+        <div class="lr-name">${k.name}</div>
+        <div class="lr-meta">🔥 ${k.streak} day streak${snap?.mood?' · '+snap.mood:''}${snap?.filter&&snap.filter!=='none'?' · '+snap.filter:''}</div>
+      </div>
+      <span class="chip ${chipClass}">${chipText}</span>`;
+    rEl.appendChild(row);
+  });
+}
+
+/* ── GALLERY ── */
+function loadGallery(){
+  const date=document.getElementById('snapDate').value||todayKey();
+  document.getElementById('snapDate').value=date;
+  const snaps=loadSnapsDate(date),kids=loadKids();
+  document.getElementById('snapStats').innerHTML=`
+    <div class="stat"><div class="sv">${snaps.length}</div><div class="sl">Snapped In</div></div>
+    <div class="stat"><div class="sv">${kids.length?Math.round(snaps.length/kids.length*100):0}%</div><div class="sl">Attendance</div></div>
+    <div class="stat"><div class="sv">${kids.length}</div><div class="sl">Kids</div></div>
+    <div class="stat"><div class="sv">${kids.filter(k=>k.streak>=7).length}</div><div class="sl">On Streak</div></div>`;
+  const g=document.getElementById('gallery');
+  if(!snaps.length){g.innerHTML='<p style="color:var(--text2);font-size:13px;font-weight:700;grid-column:1/-1;padding:40px 0;text-align:center;">📭 No snaps for this date.</p>';return;}
+  g.innerHTML='';
+  snaps.forEach((s,si)=>{
+    const c=document.createElement('div');c.className='snap-card';
+    c.innerHTML=`<div class="sc-img">
+        ${s.snapImg?`<img src="${s.snapImg}" alt="${s.name}"/>`:`<div class="no-img">${s.emoji||'📸'}</div>`}
+        <div class="sc-overlay"><div class="sc-name">${s.name} ${s.mood||''}</div><div class="sc-time">in: ${s.snapTime}</div></div>
+      </div>
+      <div class="sc-meta">
+        <div class="sc-row">
+          <span style="font-size:12px;font-weight:800;color:var(--amber);">🔥 ${s.streak} days</span>
+          <span class="chip c-in">checked in</span>
+        </div>
+        <div class="sc-actions">
+          ${s.snapImg?`<button class="act-btn dl-btn" data-url="${si}" data-name="${s.name}_${date}">⬇ Save</button>`:''}
+          <button class="act-btn del-btn" data-date="${date}" data-kid="${s.kidId}">🗑 Delete</button>
+        </div>
+      </div>`;
+    // Fix 18: attach handlers via JS not inline onclick (avoids base64 quoting issue)
+    if(s.snapImg){
+      const dlBtn=c.querySelector('.dl-btn');
+      if(dlBtn)dlBtn.onclick=()=>dlSnap(s.snapImg,s.name+'_'+date);
+    }
+    const delBtn=c.querySelector('.del-btn');
+    if(delBtn)delBtn.onclick=()=>delSnap(date,s.kidId,c);
+    g.appendChild(c);
+  });
+}
+
+function dlSnap(url,name){const a=document.createElement('a');a.href=url;a.download=name+'.jpg';a.click();toast('📸 Photo saved!');}
+function delSnap(date,kidId,card){
+  if(!confirm('Delete this snap permanently?'))return;
+  let snaps=loadSnapsDate(date);snaps=snaps.filter(s=>s.kidId!==parseInt(kidId));lsSet('sc_snaps_'+date,snaps);
+  let log=loadAllLog();log=log.filter(s=>!(s.kidId===parseInt(kidId)&&s.date===date));lsSet('sc_alllog',log);
+  // Fix 19: just remove the card element, no redundant full re-render
+  card.remove();
+  toast('Snap deleted.');
+}
+
+/* ── KIDS EDITOR ── */
+let epTarget=null;
+function buildEditor(){
+  buildEpGrid();
+  const kids=loadKids(),el=document.getElementById('kidList');el.innerHTML='';
+  kids.forEach((k,i)=>{
+    const row=document.createElement('div');row.className='kid-row';
+    const cols=COLORS.map(c=>`<div class="csw${k.color===c?' sel':''}" style="background:${c};" data-color="${c}" onclick="setCol(${i},'${c}',this)"></div>`).join('');
+    row.innerHTML=`<div class="av-btn" id="av${i}" style="background:${k.color};" onclick="openEp(${i})">${k.emoji}</div>
+      <div class="kid-fields">
+        <input class="fi" id="kn${i}" value="${k.name}" placeholder="Name"/>
+        <div class="row2">
+          <input class="fi" id="kp${i}" value="${k.pin||''}" placeholder="4-digit PIN" maxlength="4" style="width:100px;font-family:monospace;"/>
+          <input class="fi" id="ks${i}" type="number" min="0" value="${k.streak}" placeholder="Streak" style="width:80px;text-align:center;"/>
+          <span class="pin-tag">PIN: ${k.pin||'not set'}</span>
+        </div>
+        <div class="color-row" id="cols${i}">${cols}</div>
+      </div>
+      <button class="del-kid-btn" onclick="delKid(${i})">✕</button>`;
+    el.appendChild(row);
+  });
+}
+function buildEpGrid(){
+  const g=document.getElementById('epGrid');g.innerHTML='';
+  EMOJIS.forEach(e=>{const d=document.createElement('div');d.className='ep-e';d.textContent=e;d.onclick=()=>pickEmoji(e);g.appendChild(d);});
+}
+function openEp(i){const ep=document.getElementById('epPanel');if(epTarget===i){ep.classList.toggle('open');epTarget=ep.classList.contains('open')?i:null;return;}ep.classList.add('open');epTarget=i;}
+function pickEmoji(e){if(epTarget===null)return;document.getElementById('av'+epTarget).textContent=e;document.getElementById('epPanel').classList.remove('open');epTarget=null;toast('Emoji updated — save to keep!');}
+function setCol(i,c,el){document.getElementById('av'+i).style.background=c;document.querySelectorAll('#cols'+i+' .csw').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');}
+function delKid(i){if(!confirm('Remove this kid?'))return;const kids=loadKids();kids.splice(i,1);saveKids(kids);buildEditor();toast('Kid removed.');}
+function addKid(){
+  const kids=loadKids();
+  kids.push({id:Date.now(),name:'New Kid',emoji:'🌟',color:COLORS[kids.length%COLORS.length],pin:'0000',streak:0,checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]});
+  saveKids(kids);buildEditor();toast('Added! Edit their name, emoji and PIN.');
+}
+function saveAllKids(){
+  const kids=loadKids();
+  kids.forEach((k,i)=>{
+    k.name=(document.getElementById('kn'+i)?.value||k.name).trim();
+    k.pin=document.getElementById('kp'+i)?.value||k.pin;
+    k.streak=parseInt(document.getElementById('ks'+i)?.value)||0;
+    k.emoji=document.getElementById('av'+i)?.textContent.trim()||k.emoji;
+    // Fix 17: read color from data-color attribute not style.background (avoids rgb() mismatch)
+    const sc=document.querySelector('#cols'+i+' .csw.sel');
+    if(sc)k.color=sc.dataset.color||sc.style.background;
+  });
+  saveKids(kids);toast('✓ All changes saved!');buildEditor();
+}
+
+/* ── LOG ── */
+function loadLog(){
+  const date=document.getElementById('logDate').value||todayKey();
+  document.getElementById('logDate').value=date;
+  const snaps=loadSnapsDate(date),el=document.getElementById('logContent');
+  if(!snaps.length){el.innerHTML='<p style="color:var(--text2);font-size:13px;font-weight:700;padding:20px;text-align:center;">No data for this date.</p>';return;}
+  el.innerHTML=`<table><tr><th>Name</th><th>Snap In</th><th>Streak</th><th>Mood</th><th>Filter</th></tr>
+    ${snaps.map(s=>`<tr><td>${s.emoji||''} <strong>${s.name}</strong></td><td>${s.snapTime}</td><td>🔥${s.streak}</td><td>${s.mood||'—'}</td><td>${s.filter}</td></tr>`).join('')}
+  </table>`;
+}
+
+/* ── GOOGLE SHEETS ── */
+const GS_SCRIPT=`function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    sheet.appendRow([
+      data.date || '',
+      data.name || '',
+      data.emoji || '',
+      data.snapTime || '',
+      data.streak || 0,
+      data.mood || '',
+      data.filter || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'error',msg:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+function loadSheetsStatus(){
+  const url=lsGet('sc_gs_url');
+  const input=document.getElementById('gsUrl');
+  const status=document.getElementById('gsStatus');
+  if(url){input.value=url;status.textContent='✓ Connected to Google Sheets';}
+  else{input.value='';status.textContent='';}
+}
+function saveGsUrl(){
+  const url=document.getElementById('gsUrl').value.trim();
+  if(!url){toast('Paste your Web App URL first!');return;}
+  lsSet('sc_gs_url',url);
+  document.getElementById('gsStatus').textContent='✓ Connected! Snaps will sync automatically.';
+  toast('Google Sheets connected! ✓');
+}
+function clearGsUrl(){localStorage.removeItem('sc_gs_url');document.getElementById('gsUrl').value='';document.getElementById('gsStatus').textContent='';toast('Disconnected from Google Sheets.');}
+function copyScript(){
+  navigator.clipboard.writeText(GS_SCRIPT).then(()=>toast('Script copied! Paste it in Apps Script.')).catch(()=>{document.getElementById('scriptCode').select&&document.getElementById('scriptCode').select();toast('Select the code above and copy manually.');});
+}
+
+/* ── EXPORT ── */
+function exportCSV(mode){
+  const rows=[['Date','Name','Emoji','Snap In','Streak','Mood','Filter']];
+  const add=(snaps,date)=>snaps.forEach(s=>{
+    rows.push([date,s.name,s.emoji||'',s.snapTime,s.streak,s.mood||'',s.filter]);
+  });
+  if(mode==='today'){add(loadSnapsDate(todayKey()),todayKey());}
+  else{const log=loadAllLog();log.forEach(s=>add([s],s.date));}
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='snapcheck_'+mode+'_'+todayKey()+'.csv';a.click();toast('CSV downloaded!');
+}
+function exportJSON(){
+  const log=loadAllLog().map(({snapImg,...r})=>r);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}));
+  a.download='snapcheck_log_'+todayKey()+'.json';a.click();toast('JSON downloaded!');
+}
+function clearAll(){if(!confirm('Delete ALL data? This cannot be undone. Export first!'))return;Object.keys(localStorage).filter(k=>k.startsWith('sc_')).forEach(k=>localStorage.removeItem(k));toast('All data cleared.');loadDash();}
+
+/* INIT */
+document.getElementById('snapDate').value=todayKey();
+document.getElementById('logDate').value=todayKey();
+loadDash();
+</script>
+</body>
+</html>

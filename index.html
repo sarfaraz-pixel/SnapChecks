@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#7c3aed"/>
+<link rel="manifest" href="manifest.json"/>
+<title>SnapCheck ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#faf8ff;--bg2:#f0ebff;--bg3:#e8e0ff;
+  --surface:#ffffff;--surface2:#f7f4ff;
+  --border:#e5deff;--border2:#c4b5fd;
+  --p:#7c3aed;--p2:#a855f7;--pl:#ede9fe;--pd:#5b21b6;
+  --pink:#ec4899;--pinkl:#fce7f3;
+  --teal:#0891b2;--teall:#cffafe;
+  --green:#059669;--greenl:#d1fae5;
+  --amber:#d97706;--amberl:#fef3c7;
+  --red:#dc2626;--redl:#fee2e2;
+  --text:#1e1148;--text2:#6b7280;--text3:#b8aee0;
+  --r:18px;--rs:12px;
+  --sh:0 4px 20px rgba(124,58,237,.1);
+  --sh2:0 2px 10px rgba(124,58,237,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);min-height:100dvh;font-family:'Nunito',sans-serif;color:var(--text);overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 700px 500px at 0% 0%,rgba(124,58,237,.06) 0%,transparent 70%),
+             radial-gradient(ellipse 500px 400px at 100% 100%,rgba(236,72,153,.06) 0%,transparent 70%);}
+
+/* ── SCREENS ── */
+.screen{visibility:hidden;position:fixed;inset:0;z-index:50;overflow-y:auto;pointer-events:none;background:var(--bg);}
+.screen.show{visibility:visible;pointer-events:all;}
+
+#sc-welcome{background:linear-gradient(160deg,#1e1148 0%,#3b0764 50%,#1e1148 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;min-height:100dvh;}
+#sc-pin{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;min-height:100dvh;}
+#sc-app{display:block;}
+.wlc-logo{font-family:'Fredoka One',cursive;font-size:52px;color:#fff;text-align:center;margin-bottom:6px;}
+.wlc-logo span{color:#c084fc;}
+.wlc-sub{font-size:15px;font-weight:700;color:rgba(255,255,255,.6);text-align:center;margin-bottom:36px;}
+.wlc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;width:100%;max-width:760px;margin-bottom:28px;}
+.wlc-tile{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:var(--r);padding:14px 8px 12px;text-align:center;cursor:pointer;transition:all .2s;}
+.wlc-tile:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25);transform:translateY(-2px);}
+.wlc-tile.at-risk{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08);}
+.wlc-tile.done{opacity:.55;cursor:default;pointer-events:none;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.07);}
+.wlc-av{font-size:28px;display:block;margin-bottom:6px;}
+.wlc-name{font-size:12px;font-weight:800;color:rgba(255,255,255,.85);}
+.wlc-streak{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;}
+.wlc-badge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;margin-top:4px;display:inline-block;}
+.wb-gold{background:rgba(217,119,6,.3);color:#fcd34d;}
+.wb-silver{background:rgba(107,114,128,.3);color:#d1d5db;}
+.wb-risk{background:rgba(239,68,68,.3);color:#fca5a5;}
+.wb-new{background:rgba(124,58,237,.3);color:#c4b5fd;}
+.wb-done{background:rgba(52,211,153,.25);color:#6ee7b7;}
+.wlc-bottom{text-align:center;}
+.wlc-hint{font-size:13px;font-weight:700;color:rgba(255,255,255,.4);}
+
+/* ── PIN SCREEN ── */
+.pin-back{position:absolute;top:20px;left:20px;font-size:13px;font-weight:800;color:var(--text2);cursor:pointer;background:var(--surface);border:1.5px solid var(--border);padding:6px 14px;border-radius:999px;}
+.pin-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;border:3px solid var(--border2);}
+.pin-name{font-family:'Fredoka One',cursive;font-size:26px;text-align:center;color:var(--text);margin-bottom:4px;}
+.pin-sub{font-size:13px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:28px;}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:32px;}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--border2);transition:all .15s;}
+.pin-dot.filled{background:var(--p);border-color:var(--p);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:300px;}
+.pin-btn{aspect-ratio:1;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--border);font-family:'Fredoka One',cursive;font-size:26px;color:var(--text);cursor:pointer;transition:all .15s;box-shadow:var(--sh2);}
+.pin-btn:hover{background:var(--pl);border-color:var(--border2);}
+.pin-btn:active{transform:scale(.93);}
+.pin-del{font-size:20px;}
+.pin-error{font-size:13px;font-weight:800;color:var(--red);text-align:center;margin-top:14px;min-height:20px;}
+.pin-first{font-size:12px;font-weight:700;color:var(--text3);text-align:center;margin-top:10px;}
+
+/* ── MAIN APP ── */
+.hdr{padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(250,248,255,.92);backdrop-filter:blur(12px);z-index:40;border-bottom:0.5px solid var(--border);}
+.hdr-logo{font-family:'Fredoka One',cursive;font-size:24px;background:linear-gradient(90deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.user-chip{display:flex;align-items:center;gap:6px;background:var(--pl);border:1.5px solid var(--border2);padding:5px 12px 5px 7px;border-radius:999px;cursor:pointer;}
+.user-chip span{font-size:18px;}
+.user-chip strong{font-size:12px;font-weight:800;color:var(--pd);}
+.streak-fire{font-size:12px;font-weight:900;color:var(--amber);background:var(--amberl);padding:4px 10px;border-radius:999px;border:1px solid rgba(217,119,6,.2);}
+.logout-btn{font-size:11px;font-weight:800;color:var(--text2);background:var(--surface);border:1px solid var(--border);padding:5px 12px;border-radius:999px;cursor:pointer;}
+.tabs{display:flex;gap:6px;padding:12px 16px 10px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:8px 16px;font-size:12px;font-weight:800;color:var(--text2);background:var(--surface);border:1.5px solid var(--border);border-radius:999px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;white-space:nowrap;}
+.tab.active{color:#fff;border-color:transparent;}
+.tab.t0.active{background:linear-gradient(135deg,var(--p),var(--pink));}
+.tab.t1.active{background:linear-gradient(135deg,#0891b2,#059669);}
+.tab.t2.active{background:linear-gradient(135deg,var(--amber),var(--pink));}
+.tab.t3.active{background:linear-gradient(135deg,#059669,#0891b2);}
+.sec{display:none;padding:0 16px 20px;}
+.sec.active{display:block;}
+.lbl{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:14px 0 8px;}
+
+/* ── CAMERA SECTION ── */
+.cam-wrap{border-radius:24px;overflow:hidden;position:relative;background:#0a0a1a;aspect-ratio:3/4;max-height:400px;margin-bottom:12px;box-shadow:0 8px 32px rgba(124,58,237,.2);border:3px solid var(--surface);}
+#vid{width:100%;height:100%;object-fit:cover;display:block;}
+#cvs{display:none;}
+#arCvs{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;}
+#snapImg{display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:8;border-radius:22px;}
+.cam-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;z-index:9;pointer-events:none;}
+.cam-nametag{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);color:var(--text);font-size:13px;font-weight:800;padding:5px 14px;border-radius:999px;}
+.cam-streak-tag{background:linear-gradient(90deg,var(--p),var(--pink));color:#fff;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;margin-top:5px;}
+.cam-time{background:rgba(255,255,255,.7);color:var(--text);font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;}
+.cam-bot{position:absolute;bottom:12px;left:0;right:0;z-index:9;pointer-events:none;text-align:center;}
+.mood-stamp{font-size:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));}
+.cam-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;background:rgba(240,235,255,.96);}
+.cam-ph .ph-icon{font-size:54px;}
+.cam-ph p{font-size:13px;font-weight:700;color:var(--text2);text-align:center;max-width:200px;line-height:1.5;}
+.cam-start{padding:12px 28px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;font-size:14px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;pointer-events:all;box-shadow:0 4px 16px rgba(124,58,237,.35);}
+.already-snapped{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:9;padding-bottom:20px;background:linear-gradient(transparent 50%,rgba(0,0,0,.6));}
+.already-snapped p{color:#fff;font-size:14px;font-weight:800;text-align:center;}
+
+/* ── FILTER STRIP ── */
+.fstrip{display:flex;gap:10px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none;margin-bottom:12px;}
+.fstrip::-webkit-scrollbar{display:none;}
+.fb{min-width:72px;padding:9px 6px 7px;border-radius:var(--rs);border:2px solid var(--border);background:var(--surface);color:var(--text2);font-size:10px;font-weight:800;cursor:pointer;text-align:center;font-family:'Nunito',sans-serif;transition:all .15s;flex-shrink:0;box-shadow:var(--sh2);}
+.fb .fp{font-size:26px;display:block;margin-bottom:3px;line-height:1.1;}
+.fb.sel{border-color:var(--p);background:var(--pl);color:var(--pd);box-shadow:0 4px 12px rgba(124,58,237,.2);}
+
+/* ── MOOD STRIP ── */
+.mstrip{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+.mb{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);background:var(--surface);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;box-shadow:var(--sh2);}
+.mb.sel{border-color:var(--p);background:var(--pl);transform:scale(1.15);}
+
+/* ── BUTTONS ── */
+.snap-btn{width:100%;padding:15px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;font-size:16px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;margin-bottom:10px;box-shadow:0 6px 20px rgba(124,58,237,.35);transition:all .2s;}
+.snap-btn:hover:not(:disabled){transform:translateY(-1px);}
+.snap-btn:disabled{background:var(--border);color:var(--text3);box-shadow:none;cursor:default;}
+/* ── RISK BANNER ── */
+.risk-banner{display:none;background:linear-gradient(135deg,#fee2e2,#fef3c7);border:2px solid rgba(220,38,38,.2);border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;}
+.risk-banner.show{display:flex;align-items:center;gap:10px;}
+.risk-banner p{font-size:13px;font-weight:800;color:#991b1b;line-height:1.4;}
+
+/* ── WALL ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:12px 8px;text-align:center;box-shadow:var(--sh2);}
+.sv{font-family:'Fredoka One',cursive;font-size:26px;background:linear-gradient(135deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sl{font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;}
+.wall-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.wc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);overflow:hidden;box-shadow:var(--sh2);}
+.wc-img{aspect-ratio:3/4;position:relative;overflow:hidden;background:var(--bg3);}
+.wc-img img{width:100%;height:100%;object-fit:cover;}
+.wc-img .wc-overlay{position:absolute;bottom:0;left:0;right:0;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));}
+.wc-img .wc-mood{position:absolute;top:8px;right:8px;font-size:22px;}
+.wc-name{font-size:12px;font-weight:800;color:#fff;}
+.wc-time{font-size:10px;color:rgba(255,255,255,.7);}
+.wc-meta{padding:8px 10px;}
+.wc-streak{font-size:11px;font-weight:700;color:var(--amber);}
+.wc-chip{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;}
+.wc-here{background:var(--greenl);color:#065f46;}
+.wc-out{background:var(--amberl);color:#92400e;}
+
+/* ── MEMORIES ── */
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.mem-item{aspect-ratio:1;overflow:hidden;border-radius:8px;position:relative;cursor:pointer;}
+.mem-item img{width:100%;height:100%;object-fit:cover;transition:transform .2s;}
+.mem-item:hover img{transform:scale(1.05);}
+.mem-badge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px;}
+.mem-empty{text-align:center;padding:40px 20px;color:var(--text2);}
+.mem-empty .me-icon{font-size:44px;display:block;margin-bottom:10px;opacity:.4;}
+
+/* ── LEADERBOARD ── */
+.lb-item{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh2);}
+.lb-item.r1{border-color:rgba(217,119,6,.4);background:linear-gradient(135deg,#fffbeb,#fff);}
+.lb-item.r2{border-color:rgba(124,58,237,.3);background:linear-gradient(135deg,var(--pl),#fff);}
+.lb-item.r3{border-color:rgba(8,145,178,.3);background:linear-gradient(135deg,var(--teall),#fff);}
+.lb-rank{font-family:'Fredoka One',cursive;font-size:22px;min-width:32px;color:var(--text3);}
+.lb-item.r1 .lb-rank{color:#d97706;}
+.lb-item.r2 .lb-rank{color:var(--p);}
+.lb-item.r3 .lb-rank{color:var(--teal);}
+.lb-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-size:14px;font-weight:800;color:var(--text);}
+.lb-badge-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;}
+.lb-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;}
+.lb-streak{font-family:'Fredoka One',cursive;font-size:22px;color:var(--amber);}
+.here-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-left:5px;vertical-align:middle;box-shadow:0 0 6px var(--green);}
+.wk-card{background:linear-gradient(135deg,var(--pl),var(--pinkl));border:1.5px solid rgba(124,58,237,.2);border-radius:var(--r);padding:16px;margin-bottom:16px;}
+.wk-title{font-family:'Fredoka One',cursive;font-size:18px;color:var(--pd);margin-bottom:12px;}
+.wk-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid rgba(124,58,237,.1);}
+.wk-row:last-child{border-bottom:none;}
+.wk-pos{font-family:'Fredoka One',cursive;font-size:16px;min-width:28px;color:var(--text3);}
+.wk-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.wk-name{flex:1;font-size:13px;font-weight:800;color:var(--text);}
+.wk-days{font-size:12px;font-weight:800;color:var(--p);}
+
+/* ── MILESTONE MODAL ── */
+.ms-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(30,17,72,.5);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;}
+.ms-overlay.show{display:flex;}
+.ms-card{background:var(--surface);border-radius:28px;padding:32px 24px;text-align:center;max-width:340px;width:100%;border:2px solid var(--border2);}
+.ms-emoji{font-size:72px;display:block;margin-bottom:16px;animation:bounce 0.6s infinite alternate;}
+@keyframes bounce{0%{transform:translateY(0) scale(1);}100%{transform:translateY(-10px) scale(1.05);}}
+.ms-title{font-family:'Fredoka One',cursive;font-size:30px;background:linear-gradient(135deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.ms-sub{font-size:15px;font-weight:700;color:var(--text2);margin-bottom:24px;line-height:1.5;}
+.ms-close{padding:13px 36px;border-radius:999px;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;font-size:15px;font-weight:900;border:none;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--text);color:#fff;font-size:13px;font-weight:800;padding:11px 22px;border-radius:999px;white-space:nowrap;opacity:0;transition:all .3s;pointer-events:none;z-index:300;font-family:'Nunito',sans-serif;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── BOT NAV ── */
+.bot-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;z-index:60;padding-bottom:env(safe-area-inset-bottom);}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px;cursor:pointer;font-size:10px;font-weight:800;color:var(--text3);background:none;border:none;gap:3px;font-family:'Nunito',sans-serif;transition:color .15s;}
+.bn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;}
+.bn.active{color:var(--p);}
+
+/* ── CONFETTI ── */
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:250;overflow:hidden;}
+.cf{position:absolute;width:8px;height:8px;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100dvh) rotate(720deg);opacity:0;}}
+
+/* ── ANIMATIONS ── */
+@keyframes pop{0%{transform:scale(.8);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.pop{animation:pop .25s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.shake{animation:shake .35s ease;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- MILESTONE MODAL -->
+<div class="ms-overlay" id="msOverlay">
+  <div class="ms-card">
+    <span class="ms-emoji" id="msEmoji">🏆</span>
+    <div class="ms-title" id="msTitle">Milestone!</div>
+    <div class="ms-sub" id="msSub">You did it!</div>
+    <button class="ms-close" onclick="closeMilestone()">Let's Go! 🎉</button>
+  </div>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div class="screen show" id="sc-welcome">
+  <div class="wlc-logo">Snap<span>Check</span> ✦</div>
+  <div class="wlc-sub">tap your tile to check in</div>
+  <div class="wlc-tiles" id="wlcTiles"></div>
+  <div class="wlc-bottom">
+    <div class="wlc-hint">👆 tap your face to begin</div>
+  </div>
+</div>
+
+<!-- PIN SCREEN -->
+<div class="screen" id="sc-pin">
+  <button class="pin-back" onclick="goWelcome()">← Back</button>
+  <div class="pin-av" id="pinAv"></div>
+  <div class="pin-name" id="pinName"></div>
+  <div class="pin-sub" id="pinSub">Enter your 4-digit PIN</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-grid">
+    <button class="pin-btn" onclick="pinPress('1')">1</button>
+    <button class="pin-btn" onclick="pinPress('2')">2</button>
+    <button class="pin-btn" onclick="pinPress('3')">3</button>
+    <button class="pin-btn" onclick="pinPress('4')">4</button>
+    <button class="pin-btn" onclick="pinPress('5')">5</button>
+    <button class="pin-btn" onclick="pinPress('6')">6</button>
+    <button class="pin-btn" onclick="pinPress('7')">7</button>
+    <button class="pin-btn" onclick="pinPress('8')">8</button>
+    <button class="pin-btn" onclick="pinPress('9')">9</button>
+    <button class="pin-btn" onclick="pinPress('0')" style="grid-column:2">0</button>
+    <button class="pin-btn pin-del" onclick="pinDel()">⌫</button>
+  </div>
+  <div class="pin-error" id="pinError"></div>
+  <div class="pin-first" id="pinFirst"></div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="sc-app">
+  <div class="hdr">
+    <div class="hdr-logo">SnapCheck ✦</div>
+    <div class="hdr-right">
+      <div class="user-chip" id="userChip">
+        <span id="userEmoji"></span>
+        <strong id="userName"></strong>
+      </div>
+      <div class="streak-fire" id="userStreak">🔥0</div>
+      <button class="logout-btn" onclick="goWelcome()">Switch</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab t0 active" onclick="switchTab('snap',0)">📸 Snap In</div>
+    <div class="tab t1" onclick="switchTab('wall',1)">🌟 Today</div>
+    <div class="tab t2" onclick="switchTab('lb',2)">🏆 Streaks</div>
+    <div class="tab t3" onclick="switchTab('mem',3)">📷 Memories</div>
+  </div>
+
+  <!-- SNAP TAB -->
+  <div class="sec active" id="sec-snap">
+    <div class="risk-banner" id="riskBanner">
+      <span style="font-size:24px;">⚠️</span>
+      <p>Your streak is at risk! You haven't checked in today yet. Don't lose your streak!</p>
+    </div>
+    <div class="cam-wrap">
+      <video id="vid" autoplay playsinline muted></video>
+      <canvas id="cvs"></canvas>
+      <canvas id="arCvs"></canvas>
+      <img id="snapImg"/>
+      <div class="cam-top">
+        <div>
+          <div class="cam-nametag" id="camName">Loading…</div>
+          <div class="cam-streak-tag" id="camStreak">🔥 — days</div>
+        </div>
+        <div class="cam-time" id="camTime"></div>
+      </div>
+      <div class="cam-bot"><div class="mood-stamp" id="moodStamp"></div></div>
+      <div class="cam-ph" id="camPH">
+        <div class="ph-icon">📸</div>
+        <p>Start the camera to snap in with your filter!</p>
+        <button class="cam-start" onclick="startCam()">Start Camera ✦</button>
+        <div id="faceModelStatus" style="font-size:11px;color:var(--text3);margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="lbl">✨ AR filter</div>
+    <div class="fstrip" id="fstrip"></div>
+    <div class="lbl">😄 today's mood</div>
+    <div class="mstrip" id="mstrip"></div>
+    <button class="snap-btn" id="snapBtn" onclick="takeSnap()" disabled>Start camera first ↑</button>
+  </div>
+
+  <!-- TODAY WALL -->
+  <div class="sec" id="sec-wall">
+    <div class="stats-row">
+      <div class="stat"><div class="sv" id="sIn">0</div><div class="sl">In Today</div></div>
+      <div class="stat"><div class="sv" id="sPct">0%</div><div class="sl">Attendance</div></div>
+    </div>
+    <div class="lbl">today's snaps</div>
+    <div class="wall-grid" id="wallGrid"></div>
+  </div>
+
+  <!-- STREAKS -->
+  <div class="sec" id="sec-lb">
+    <div class="wk-card">
+      <div class="wk-title">⚡ This week's champs</div>
+      <div id="wkList"></div>
+    </div>
+    <div class="lbl">🏆 all-time streak legends</div>
+    <div id="lbList"></div>
+  </div>
+
+  <!-- MEMORIES -->
+  <div class="sec" id="sec-mem">
+    <div class="lbl" id="memLbl">my snaps</div>
+    <div class="mem-grid" id="memGrid"></div>
+  </div>
+</div>
+
+<nav class="bot-nav" id="botNav" style="display:none;">
+  <button class="bn active" id="bn0" onclick="switchTab('snap',0)">
+    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Snap
+  </button>
+  <button class="bn" id="bn1" onclick="switchTab('wall',1)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Today
+  </button>
+  <button class="bn" id="bn2" onclick="switchTab('lb',2)">
+    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>Streaks
+  </button>
+  <button class="bn" id="bn3" onclick="switchTab('mem',3)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Memory
+  </button>
+</nav>
+
+<script src="models-inline.js"></script>
+<script src="face-api.min.js"></script>
+<script src="filters.js"></script>
+<script>
+/* face-api.min.js exposes window.faceapi via UMD — models patched into fetch above */
+const fapi = (typeof faceapi !== 'undefined') ? faceapi : null;
+
+/* SNAP_FILTERS defined in filters.js (loaded before this script) */
+const FILTERS = typeof SNAP_FILTERS !== 'undefined' ? SNAP_FILTERS : [{id:'none',label:'No Filter',icon:'☀️',draw:null}];
+
+const MOODS=['😄','😎','😴','😤','🥳','🫶','🤩','😏','🤯','😢','🥰','😈'];
+const MILESTONES=[
+  {days:7,  emoji:'🥉',title:'One Week Warrior!',   sub:'7 days straight — you\'re building the habit! Keep going!'},
+  {days:14, emoji:'🥈',title:'Two Week Legend!',    sub:'14 days in a row! You\'re officially unstoppable!'},
+  {days:30, emoji:'🥇',title:'30 Day Champion!',    sub:'A whole month! You\'re one of the most consistent ones here!'},
+  {days:50, emoji:'🏆',title:'50 Day Superstar!',   sub:'50 days?! You\'re in a league of your own. Incredible!'},
+  {days:100,emoji:'💎',title:'100 Day LEGEND!!',    sub:'100 DAYS! You are an absolute legend of this centre. Wow.'},
+];
+const CF_COLORS=['#a855f7','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444'];
+
+/* ════════ STORAGE ════════ */
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function loadKids(){return lsGet('sc_kids')||defaultKids();}
+function saveKids(){lsSet('sc_kids',KIDS);}
+function loadSnaps(date){return lsGet('sc_snaps_'+(date||todayKey()))||[];}
+function saveSnap(snap){
+  const d=todayKey(),snaps=loadSnaps(d);
+  const idx=snaps.findIndex(s=>s.kidId===snap.kidId);
+  if(idx>=0)snaps[idx]={...snaps[idx],...snap};else snaps.push(snap);
+  lsSet('sc_snaps_'+d,snaps);
+  const log=lsGet('sc_alllog')||[];
+  const li=log.findIndex(s=>s.kidId===snap.kidId&&s.date===d);
+  if(li>=0)log[li]={...log[li],...snap};else log.push({...snap,date:d});
+  lsSet('sc_alllog',log.slice(-2000));
+}
+function getWeekSnaps(){
+  const out={};
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const key=d.toISOString().slice(0,10);
+    (lsGet('sc_snaps_'+key)||[]).forEach(s=>{out[s.kidId]=(out[s.kidId]||0)+1;});
+  }
+  return out;
+}
+
+function resetDay(){
+  const last=lsGet('sc_lastday'),today=todayKey();
+  if(last===today)return;
+  // First ever run — just set the date, don't touch streaks
+  if(!last){lsSet('sc_lastday',today);return;}
+  KIDS.forEach(k=>{
+    // Only reset streak if kid missed yesterday (checked via yesterday's snaps)
+    if(k.streak>0){
+      const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+      const yk=yesterday.toISOString().slice(0,10);
+      const ys=lsGet('sc_snaps_'+yk)||[];
+      if(!ys.find(s=>s.kidId===k.id))k.streak=0;
+    }
+    k.checkedIn=false;
+    k.snapImg='';k.snapTime='';k.mood='';k.filter='none';
+    k.milestones=k.milestones||[];
+  });
+  saveKids();lsSet('sc_lastday',today);
+}
+
+function defaultKids(){return[
+  {id:1,name:'Aanya', emoji:'🦁',color:'#ede9fe',pin:'1111',streak:14,checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:2,name:'Rishi', emoji:'🎮',color:'#dbeafe',pin:'2222',streak:9, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:3,name:'Zara',  emoji:'🦋',color:'#fce7f3',pin:'3333',streak:21,checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:4,name:'Dev',   emoji:'🐉',color:'#d1fae5',pin:'4444',streak:5, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:5,name:'Meera', emoji:'🎵',color:'#cffafe',pin:'5555',streak:7, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:6,name:'Arjun', emoji:'⚡',color:'#fef3c7',pin:'6666',streak:3, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:7,name:'Priya', emoji:'🌸',color:'#dcfce7',pin:'7777',streak:12,checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:8,name:'Kabir', emoji:'🏀',color:'#ffedd5',pin:'8888',streak:2, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:9,name:'Sia',   emoji:'🎨',color:'#f3e8ff',pin:'9999',streak:18,checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+  {id:10,name:'Veer', emoji:'🚀',color:'#e0f2fe',pin:'0000',streak:6, checkedIn:false,snapImg:'',snapTime:'',mood:'',filter:'none',milestones:[]},
+];}
+
+let KIDS=loadKids();
+resetDay();
+
+/* ════════ STATE ════════ */
+let selKid=null,selFilter='none',selMood='',stream=null,camOn=false,arRAF=null;
+let pinBuf='',pinMode='verify',settingPin=false;
+
+/* ════════ GOOGLE SHEETS SYNC ════════ */
+const GS_URL=lsGet('sc_gs_url')||'';
+async function syncToSheets(row){
+  const url=lsGet('sc_gs_url');
+  if(!url)return;
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',body:JSON.stringify(row),headers:{'Content-Type':'application/json'}});
+  }catch(e){console.warn('Sheets sync failed',e);}
+}
+
+/* ════════ HELPERS ════════ */
+function gt(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+function toast(msg,bg){
+  const t=document.getElementById('toast');
+  t.style.background=bg||'';t.textContent=msg;
+  t.classList.add('show');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  document.getElementById('botNav').style.display=id==='sc-app'?'flex':'none';
+}
+function switchTab(id,i){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.bn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(id==='wall')renderWall();
+  if(id==='lb')renderLB();
+  if(id==='mem')renderMemories();
+}
+
+/* ════════ WELCOME ════════ */
+function buildWelcome(){
+  const el=document.getElementById('wlcTiles');el.innerHTML='';
+  KIDS.forEach((k,i)=>{
+    const isDone=k.checkedIn;
+    const atRisk=k.streak>0&&!k.checkedIn;
+    const ms=getMilestone(k.streak);
+    const d=document.createElement('div');
+    // Fix 20: done tiles non-interactive
+    d.className='wlc-tile pop'+(isDone?' done':atRisk?' at-risk':'');
+    d.style.animationDelay=i*.04+'s';
+    let badge='';
+    if(isDone)badge=`<div class="wlc-badge wb-done">✓ snapped in</div>`;
+    else if(ms)badge=`<div class="wlc-badge wb-gold">${ms.emoji} ${k.streak}d</div>`;
+    else if(atRisk)badge=`<div class="wlc-badge wb-risk">⚠️ at risk</div>`;
+    else if(k.streak===0)badge=`<div class="wlc-badge wb-new">🌱 new</div>`;
+    d.innerHTML=`<span class="wlc-av">${k.emoji}</span>
+      <div class="wlc-name">${k.name}</div>
+      <div class="wlc-streak">🔥${k.streak}</div>${badge}`;
+    if(!isDone)d.onclick=()=>openPin(i);
+    el.appendChild(d);
+  });
+}
+
+/* ════════ PIN ════════ */
+function openPin(i){
+  selKid=i;pinBuf='';pinTemp='';renderPinDots(); // Fix 13: always reset pinTemp
+  document.getElementById('pinError').textContent='';
+  document.getElementById('pinFirst').textContent='';
+  const k=KIDS[i];
+  document.getElementById('pinAv').style.background=k.color;
+  document.getElementById('pinAv').textContent=k.emoji;
+  document.getElementById('pinName').textContent=k.name;
+  if(!k.pin){
+    pinMode='set';settingPin=true;
+    document.getElementById('pinSub').textContent='Create a 4-digit PIN for your account';
+    document.getElementById('pinFirst').textContent='Choose something you\'ll remember!';
+  }else{
+    pinMode='verify';settingPin=false;
+    document.getElementById('pinSub').textContent='Enter your 4-digit PIN';
+  }
+  showScreen('sc-pin');
+}
+
+function goWelcome(){
+  stopCam(); // also stops detection timer
+  showScreen('sc-welcome');buildWelcome();selKid=null;
+}
+
+let pinTemp='';
+function pinPress(d){
+  if(pinBuf.length>=4)return;
+  pinBuf+=d;renderPinDots();
+  if(pinBuf.length===4)setTimeout(checkPin,120);
+}
+function pinDel(){pinBuf=pinBuf.slice(0,-1);renderPinDots();}
+function renderPinDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    d.className='pin-dot'+(i<pinBuf.length?' filled':'');
+  }
+}
+function checkPin(){
+  const k=KIDS[selKid];
+  if(pinMode==='set'){
+    if(!pinTemp){
+      pinTemp=pinBuf;pinBuf='';renderPinDots();
+      document.getElementById('pinSub').textContent='Enter PIN again to confirm';
+      document.getElementById('pinFirst').textContent='Re-enter the same 4 digits';
+      return;
+    }
+    if(pinTemp===pinBuf){
+      k.pin=pinBuf;saveKids();pinTemp='';
+      toast(`PIN set! Welcome, ${k.name}! 🎉`,'linear-gradient(135deg,#7c3aed,#ec4899)');
+      enterApp();
+    }else{
+      pinBuf='';pinTemp='';renderPinDots();
+      document.getElementById('pinError').textContent='PINs didn\'t match. Try again.';
+      document.getElementById('pinSub').textContent='Create a 4-digit PIN for your account';
+      document.getElementById('pinFirst').textContent='Choose something you\'ll remember!';
+      shakePin();
+    }
+    return;
+  }
+  if(pinBuf===k.pin){
+    enterApp();
+  }else{
+    pinBuf='';renderPinDots();
+    for(let i=0;i<4;i++)document.getElementById('pd'+i).className='pin-dot error';
+    document.getElementById('pinError').textContent='Wrong PIN — try again!';
+    shakePin();setTimeout(()=>{for(let i=0;i<4;i++)document.getElementById('pd'+i).className='pin-dot';},600);
+  }
+}
+function shakePin(){
+  document.querySelector('.pin-dots').classList.add('shake');
+  setTimeout(()=>document.querySelector('.pin-dots').classList.remove('shake'),400);
+}
+
+/* ════════ ENTER APP ════════ */
+function enterApp(){
+  const k=KIDS[selKid];
+  document.getElementById('userEmoji').textContent=k.emoji;
+  document.getElementById('userName').textContent=k.name;
+  document.getElementById('userStreak').textContent='🔥'+k.streak;
+  document.getElementById('camName').textContent=k.name+' ✦';
+  document.getElementById('camStreak').textContent='🔥 '+k.streak+' day streak';
+  document.getElementById('camTime').textContent=gt();
+  // Fix 12: always reset camera view when entering app
+  stopCam();
+  selFilter='none';selMood='';
+  const si=document.getElementById('snapImg');
+  si.src='';si.style.display='none';
+  document.getElementById('camPH').style.display='flex';
+  document.getElementById('vid').style.display='block';
+  document.getElementById('arCvs').getContext('2d').clearRect(0,0,1,1);
+  updateBtns();checkBanners();
+  buildFilters();buildMoods();
+  showScreen('sc-app');
+  switchTab('snap',0);
+}
+
+/* ════════ FACE TRACKING ════════ */
+let faceApiReady = false, faceApiLoading = false;
+let lastLandmarks = null;   // scaled to canvas coords
+let detectTimer = null;     // setInterval handle for detection
+let detecting = false;      // prevent concurrent detections
+
+async function loadFaceApi() {
+  if (faceApiReady || faceApiLoading || !fapi) return;
+  faceApiLoading = true;
+  const statusEl = document.getElementById('faceModelStatus');
+  if (statusEl) statusEl.textContent = '⏳ Starting face tracking…';
+  try {
+    // fetch() is patched by models-inline.js — these work on file:// too
+    await fapi.nets.tinyFaceDetector.loadFromUri('./models');
+    await fapi.nets.faceLandmark68TinyNet.loadFromUri('./models');
+    faceApiReady = true;
+    if (statusEl) statusEl.textContent = '✓ Face tracking ready — filters will lock to your face!';
+    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
+    console.log('[SnapCheck] face-api models loaded OK');
+  } catch (e) {
+    console.error('[SnapCheck] face-api load error:', e);
+    if (statusEl) statusEl.textContent = '⚠ Face tracking failed — check console';
+  }
+  faceApiLoading = false;
+}
+
+/* Run face detection on a separate timer — NOT inside requestAnimationFrame.
+   This prevents async calls from piling up and blocking the render loop. */
+function startDetectionTimer(videoEl, canvasEl) {
+  stopDetectionTimer();
+  detectTimer = setInterval(async () => {
+    if (!camOn || detecting || !faceApiReady) return;
+    if (!videoEl || videoEl.readyState < 2) return;
+    if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+    detecting = true;
+    try {
+      const opts = new fapi.TinyFaceDetectorOptions({
+        inputSize: 320,      // must be divisible by 32; 320 is good balance for webcam
+        scoreThreshold: 0.25 // lower = detects more faces but more false positives
+      });
+      const result = await fapi
+        .detectSingleFace(videoEl, opts)
+        .withFaceLandmarks(true); // true = use tiny landmark model (faceLandmark68TinyNet)
+
+      if (result && result.landmarks) {
+        // Scale landmark positions from video native resolution to canvas display size
+        const scaleX = canvasEl.offsetWidth  / videoEl.videoWidth;
+        const scaleY = canvasEl.offsetHeight / videoEl.videoHeight;
+        lastLandmarks = result.landmarks.positions.map(p => ({
+          x: p.x * scaleX,
+          y: p.y * scaleY
+        }));
+      }
+      // Note: if result is undefined, keep lastLandmarks from previous frame
+      // so the filter doesn't flicker when detection briefly misses
+    } catch (e) {
+      // Silent — per-frame detection errors are expected occasionally
+    }
+    detecting = false;
+  }, 100); // 10fps detection is plenty — render loop still runs at 60fps
+}
+
+function stopDetectionTimer() {
+  if (detectTimer) { clearInterval(detectTimer); detectTimer = null; }
+  detecting = false;
+  lastLandmarks = null;
+}
+
+/* ════════ CAMERA ════════ */
+async function startCam() {
+  if (selKid === null) { toast('Tap your tile first, then start camera!'); return; }
+  const k = KIDS[selKid];
+  if (k.checkedIn) { toast('You already snapped in today! ✓'); return; }
+  if (!faceApiReady) loadFaceApi(); // kick off model load if not done yet
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
+      audio: false
+    });
+    const v = document.getElementById('vid');
+    v.srcObject = stream; v.style.display = 'block';
+    document.getElementById('camPH').style.display = 'none';
+    camOn = true; updateBtns(); startARLoop();
+    toast('Camera on — pick a filter! ✨');
+  } catch (e) {
+    document.getElementById('camPH').querySelector('p').textContent =
+      'Camera denied. Allow camera in browser settings and reload.';
+    toast('Camera permission needed!');
+  }
+}
+
+function stopCam() {
+  if (arRAF) { cancelAnimationFrame(arRAF); arRAF = null; }
+  stopDetectionTimer();
+  camOn = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+
+/* ════════ AR RENDER LOOP (pure canvas draw, no async) ════════ */
+function startARLoop() {
+  const ac = document.getElementById('arCvs');
+  const vid = document.getElementById('vid');
+
+  // Start detection on its own timer
+  startDetectionTimer(vid, ac);
+
+  function loop() {
+    if (!camOn) return;
+    arRAF = requestAnimationFrame(loop);
+
+    const w = ac.offsetWidth, h = ac.offsetHeight;
+    if (w === 0 || h === 0) return;
+    ac.width = w; ac.height = h;
+    const ctx = ac.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    const f = FILTERS.find(x => x.id === selFilter);
+    if (!f || !f.draw) return;
+
+    if (lastLandmarks && lastLandmarks.length >= 68) {
+      /* Real face tracked — draw filter on exact landmark positions */
+      try { f.draw(ctx, lastLandmarks); } catch (e) { console.warn('filter draw error', e); }
+    } else {
+      /* No face yet — draw at estimated face position as fallback */
+      const fakePts = buildFakePts(w * 0.5, h * 0.3, w * 0.55, h);
+      try { f.draw(ctx, fakePts); } catch (e) {}
+    }
+  }
+  loop();
+}
+
+/* Build a fake 68-point array at center for when face not detected */
+function buildFakePts(cx,cy,fw,ch){
+  const pts=[];
+  // 0-16 jawline (17 points)
+  for(let i=0;i<=16;i++) pts.push({x:cx+(i-8)*fw/16, y:cy+fw*0.45+Math.abs(i-8)*fw*0.015});
+  // 17-21 left brow
+  for(let i=0;i<5;i++) pts.push({x:cx-fw*0.38+i*fw*0.08, y:cy-fw*0.2-Math.sin(i/4*Math.PI)*fw*0.04});
+  // 22-26 right brow
+  for(let i=0;i<5;i++) pts.push({x:cx+fw*0.06+i*fw*0.08, y:cy-fw*0.2-Math.sin((4-i)/4*Math.PI)*fw*0.04});
+  // 27-35 nose
+  for(let i=0;i<9;i++) pts.push({x:cx+(i>4?(i-7)*fw*0.1:0), y:cy-fw*0.12+i*fw*0.07});
+  // 36-41 left eye
+  for(let i=0;i<6;i++) pts.push({x:cx-fw*0.28+Math.cos(i/6*Math.PI*2)*fw*0.1, y:cy-fw*0.08+Math.sin(i/6*Math.PI*2)*fw*0.04});
+  // 42-47 right eye
+  for(let i=0;i<6;i++) pts.push({x:cx+fw*0.28+Math.cos(i/6*Math.PI*2)*fw*0.1, y:cy-fw*0.08+Math.sin(i/6*Math.PI*2)*fw*0.04});
+  // 48-67 mouth
+  for(let i=0;i<20;i++) pts.push({x:cx+Math.cos(i/20*Math.PI*2)*fw*0.14, y:cy+fw*0.24+Math.sin(i/20*Math.PI*2)*fw*0.05});
+  return pts;
+}
+
+/* ════════ TAKE SNAP ════════ */
+function takeSnap() {
+  if (selKid === null || !camOn) return;
+  const k = KIDS[selKid]; if (k.checkedIn) return;
+  const vid = document.getElementById('vid');
+  const cvs = document.getElementById('cvs');
+  const ar  = document.getElementById('arCvs');
+
+  // Set capture canvas to video native resolution
+  cvs.width  = vid.videoWidth  || 360;
+  cvs.height = vid.videoHeight || 480;
+  const ctx = cvs.getContext('2d');
+
+  // Draw video frame
+  ctx.drawImage(vid, 0, 0, cvs.width, cvs.height);
+
+  // Draw AR overlay — scale from canvas display size to video native size
+  if (ar.width > 0 && ar.height > 0 && ar.offsetWidth > 0) {
+    ctx.drawImage(ar, 0, 0, cvs.width, cvs.height);
+  } else if (lastLandmarks) {
+    // AR canvas not ready but we have landmarks — redraw filter at full res
+    const f = FILTERS.find(x => x.id === selFilter);
+    if (f && f.draw) {
+      const scaleX = cvs.width  / ar.offsetWidth;
+      const scaleY = cvs.height / ar.offsetHeight;
+      const scaledPts = lastLandmarks.map(p => ({ x: p.x * scaleX, y: p.y * scaleY }));
+      try { f.draw(ctx, scaledPts); } catch (e) {}
+    }
+  }
+
+  // Mood stamp top-right
+  if (selMood) {
+    ctx.font = `${Math.round(cvs.width * 0.12)}px serif`;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(selMood, cvs.width - 14, 14);
+  }
+  // Name + time watermark
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  ctx.font = `bold ${Math.round(cvs.width * 0.035)}px Nunito,sans-serif`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText(k.name + ' • ' + gt(), 12, cvs.height - 10);
+
+  const url = cvs.toDataURL('image/jpeg', 0.85);
+  stopCam(); // stops RAF + detection timer + stream
+
+  document.getElementById('snapImg').src = url;
+  document.getElementById('snapImg').style.display = 'block';
+  ar.getContext('2d').clearRect(0, 0, ar.width, ar.height);
+
+  const t = gt();
+  k.checkedIn = true; k.snapImg = url; k.snapTime = t;
+  k.mood = selMood; k.filter = selFilter;
+  k.streak += 1; k.milestones = k.milestones || [];
+  saveKids();
+
+  const snap = { kidId: k.id, name: k.name, emoji: k.emoji, snapImg: url,
+                 snapTime: t, mood: selMood, filter: selFilter, streak: k.streak };
+  saveSnap(snap);
+  syncToSheets({ name: k.name, emoji: k.emoji, date: todayKey(),
+                 snapTime: t, streak: k.streak, mood: selMood, filter: selFilter });
+
+  document.getElementById('userStreak').textContent = '🔥' + k.streak;
+  const ms = checkMilestone(k);
+  if (ms) {
+    setTimeout(() => showMilestone(ms, k), 600);
+  } else {
+    const msg = k.streak >= 50 ? `💎 ${k.name} — ${k.streak} day LEGEND!`
+               : k.streak >= 30 ? `🏆 ${k.name} — ${k.streak} days!`
+               : k.streak >= 7  ? `🔥 ${k.name} — ${k.streak} day streak!`
+               : `${k.emoji} ${k.name} snapped in! ${k.streak} days`;
+    toast(msg, 'linear-gradient(135deg,#7c3aed,#ec4899)');
+  }
+  updateBtns();
+}
+
+/* ════════ MILESTONE ════════ */
+function getMilestone(streak){return MILESTONES.slice().reverse().find(m=>streak>=m.days)||null;}
+function checkMilestone(k){
+  const ms=MILESTONES.find(m=>m.days===k.streak&&!(k.milestones||[]).includes(m.days));
+  if(ms){k.milestones=[...(k.milestones||[]),ms.days];saveKids();}
+  return ms||null;
+}
+function showMilestone(ms,k){
+  document.getElementById('msEmoji').textContent=ms.emoji;
+  document.getElementById('msTitle').textContent=ms.title;
+  document.getElementById('msSub').textContent=ms.sub;
+  document.getElementById('msOverlay').classList.add('show');
+  launchConfetti();
+}
+function closeMilestone(){document.getElementById('msOverlay').classList.remove('show');}
+function launchConfetti(){
+  const w=document.getElementById('confettiWrap');w.innerHTML='';
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');c.className='cf';
+    c.style.cssText=`left:${Math.random()*100}%;background:${CF_COLORS[i%CF_COLORS.length]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg);`;
+    w.appendChild(c);
+  }
+  setTimeout(()=>w.innerHTML='',4000);
+}
+
+/* ════════ CHECKOUT ════════ */
+// snap-out removed
+
+/* ════════ BANNERS ════════ */
+function checkBanners(){
+  const k=selKid!==null?KIDS[selKid]:null;if(!k)return;
+  const n=new Date(),h=n.getHours();
+  document.getElementById('riskBanner').classList.toggle('show',k.streak>0&&!k.checkedIn&&h>=15);
+}
+
+/* ════════ FILTERS & MOODS ════════ */
+function buildFilters(){
+  const el=document.getElementById('fstrip');el.innerHTML='';
+  FILTERS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='fb'+(selFilter===f.id?' sel':'');
+    b.innerHTML=`<span class="fp">${f.icon}</span>${f.label}`;
+    b.onclick=()=>{selFilter=f.id;buildFilters();};
+    el.appendChild(b);
+  });
+}
+function buildMoods(){
+  const el=document.getElementById('mstrip');el.innerHTML='';
+  MOODS.forEach(m=>{
+    const b=document.createElement('button');b.className='mb'+(selMood===m?' sel':'');
+    b.textContent=m;
+    b.onclick=()=>{selMood=(selMood===m?'':m);buildMoods();document.getElementById('moodStamp').textContent=selMood;};
+    el.appendChild(b);
+  });
+}
+
+/* ════════ BUTTONS ════════ */
+function updateBtns(){
+  const k=selKid!==null?KIDS[selKid]:null;
+  const sb=document.getElementById('snapBtn');
+  if(!k){sb.disabled=true;sb.textContent='Select your tile first';return;}
+  if(k.checkedIn){sb.disabled=true;sb.textContent='Already snapped in today ✓';}
+  else{sb.disabled=!camOn;sb.textContent=camOn?'📸  Snap In!':'Start camera first ↑';}
+}
+
+/* ════════ WALL ════════ */
+function renderWall(){
+  const snapped=KIDS.filter(k=>k.checkedIn);
+  document.getElementById('sIn').textContent=snapped.length;
+  document.getElementById('sPct').textContent=Math.round(snapped.length/KIDS.length*100)+'%';
+  const el=document.getElementById('wallGrid');el.innerHTML='';
+  if(!snapped.length){el.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:40px 0;color:var(--text2);font-size:14px;font-weight:700;">📭 No check-ins yet — be the first!</p>';return;}
+  snapped.forEach(k=>{
+    const f=FILTERS.find(x=>x.id===k.filter)||FILTERS[0];
+    const c=document.createElement('div');c.className='wc pop';
+    c.innerHTML=`<div class="wc-img">
+      ${k.snapImg?`<img src="${k.snapImg}" alt="${k.name}"/>`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:60px;background:${k.color};">${k.emoji}</div>`}
+      <div class="wc-overlay"><div class="wc-name">${k.name}</div><div class="wc-time">in ${k.snapTime}</div></div>
+      <div class="wc-mood">${k.mood||''}</div>
+    </div>
+    <div class="wc-meta">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="wc-streak">🔥 ${k.streak} days</span>
+        <span class="wc-chip wc-here">here ✓</span>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:3px;">${f.icon} ${f.label}</div>
+    </div>`;
+    el.appendChild(c);
+  });
+}
+
+/* ════════ LEADERBOARD ════════ */
+function renderLB(){
+  const sorted=[...KIDS].sort((a,b)=>b.streak-a.streak);
+  const medals=['🥇','🥈','🥉','4','5'],cls=['r1','r2','r3','',''];
+  const lbEl=document.getElementById('lbList');lbEl.innerHTML='';
+  sorted.slice(0,5).forEach((k,i)=>{
+    const ms=getMilestone(k.streak);
+    const row=document.createElement('div');row.className='lb-item pop '+cls[i];row.style.animationDelay=i*.06+'s';
+    row.innerHTML=`<span class="lb-rank">${medals[i]}</span>
+      <div class="lb-av" style="background:${k.color};">${k.emoji}</div>
+      <div class="lb-info">
+        <div class="lb-name">${k.name}${k.checkedIn?'<span class="here-dot"></span>':''}</div>
+        <div class="lb-badge-row">${ms?`<span class="lb-badge" style="background:${['#fef3c7','#e5e7eb','#fce7f3'][MILESTONES.indexOf(ms)%3]};color:var(--text2);">${ms.emoji} ${ms.days}d</span>`:''}</div>
+      </div>
+      <div class="lb-streak">🔥${k.streak}</div>`;
+    lbEl.appendChild(row);
+  });
+  // weekly
+  const wk=getWeekSnaps();
+  const wkSorted=[...KIDS].sort((a,b)=>(wk[b.id]||0)-(wk[a.id]||0)).slice(0,5);
+  const wkEl=document.getElementById('wkList');wkEl.innerHTML='';
+  wkSorted.forEach((k,i)=>{
+    const days=wk[k.id]||0;
+    const row=document.createElement('div');row.className='wk-row';
+    row.innerHTML=`<span class="wk-pos">${['🥇','🥈','🥉','4','5'][i]}</span>
+      <div class="wk-av" style="background:${k.color};">${k.emoji}</div>
+      <span class="wk-name">${k.name}${k.checkedIn?'<span class="here-dot"></span>':''}</span>
+      <span class="wk-days">${days}/7 days</span>`;
+    wkEl.appendChild(row);
+  });
+}
+
+/* ════════ MEMORIES ════════ */
+function renderMemories(){
+  const k=selKid!==null?KIDS[selKid]:null;
+  const log=lsGet('sc_alllog')||[];
+  const mySnaps=k?log.filter(s=>s.kidId===k.id&&s.snapImg):log.filter(s=>s.snapImg);
+  mySnaps.sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('memLbl').textContent=k?`${k.emoji} ${k.name}'s snaps (${mySnaps.length})`:`all snaps (${mySnaps.length})`;
+  const el=document.getElementById('memGrid');el.innerHTML='';
+  if(!mySnaps.length){el.innerHTML='<div class="mem-empty" style="grid-column:1/-1"><span class="me-icon">📷</span><p style="font-size:13px;font-weight:700;color:var(--text2);">No snaps yet — start snapping to build your memories!</p></div>';return;}
+  mySnaps.forEach(s=>{
+    const d=document.createElement('div');d.className='mem-item pop';
+    d.innerHTML=`<img src="${s.snapImg}" alt="${s.name}" loading="lazy"/>
+      <div class="mem-badge">${s.date.slice(5)} ${s.mood||''}</div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ════════ TIME CHECKS ════════ */
+setInterval(()=>{
+  const appVisible=document.getElementById('sc-app').classList.contains('show');
+  if(!appVisible)return;
+  const el=document.getElementById('camTime');
+  if(el)el.textContent=gt();
+  if(selKid!==null)checkBanners();
+},30000);
+
+/* ════════ INIT ════════ */
+buildWelcome();
+// Preload face models in background on page load
+setTimeout(loadFaceApi, 500);
+
+// fix the stray `let s=fs` at top
+</script>
+</body>
+</html>
